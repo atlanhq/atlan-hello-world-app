@@ -11,7 +11,7 @@
           "widget": "input",
           "label": "Name",
           "hidden": false,
-          "help": "Who should the workflow greet?",
+          "help": "Who should the workflow greet today?",
           "placeholder": "World",
           "grid": 8
         },
