@@ -74,7 +74,7 @@ uiConfig {
       inputs {
         ["name"] = new TextInput {
           title = "Name"
-          helpText = "Who should the workflow greet?"
+          helpText = "Who should the workflow greet today?"
           required = true
           default = "World"
           placeholderText = "World"

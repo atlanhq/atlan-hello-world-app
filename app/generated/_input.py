@@ -7,6 +7,6 @@ from application_sdk.templates.contracts import ExtractionInput
 
 class AppInputContract(ExtractionInput):
     name: str = "World"
-    """Who should the workflow greet?"""
+    """Who should the workflow greet today?"""
     repeat_count: int = 1
     """How many greeting records to generate."""
