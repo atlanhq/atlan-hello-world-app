@@ -8,6 +8,14 @@ icon_url: http://assets.atlan.com/assets/hello.png
 visibility: public
 build_tag: v1
 self_deployed_runtime: false
+names:
+  app: hello-world
+  registered_app_name: hello-world
+  step_name: hello-world
+  workflow_type: hello-world
+  task_queue_prefix: atlan-hello-world
+  connector_config_name: atlan-connectors-hello-world
+  persistent_name: hello-world
 entrypoints:
 - name: hello-world
   display_name: Hello World
