@@ -24,5 +24,14 @@
         "start_to_close_timeout_seconds": 86400
       }
     }
+  },
+  "names": {
+    "app": "hello-world",
+    "registered_app_name": "hello-world",
+    "step_name": "hello-world",
+    "workflow_type": "hello-world",
+    "task_queue_prefix": "atlan-hello-world",
+    "connector_config_name": "atlan-connectors-hello-world",
+    "persistent_name": "hello-world"
   }
 }
