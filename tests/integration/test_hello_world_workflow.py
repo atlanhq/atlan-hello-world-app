@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import orjson
+import msgspec
 import pytest
 from application_sdk.execution.settings import load_interceptor_settings
 from application_sdk.testing.integration.fixtures import AppExecutor
@@ -65,7 +65,9 @@ async def test_workflow_writes_the_greetings_file(
     assert greetings_path.is_file(), f"No durable greetings file at {greetings_path}"
 
     records = [
-        orjson.loads(line) for line in greetings_path.read_bytes().splitlines() if line.strip()
+        msgspec.json.decode(line)
+        for line in greetings_path.read_bytes().splitlines()
+        if line.strip()
     ]
     assert [record["message"] for record in records] == [
         "Hello, World!",
