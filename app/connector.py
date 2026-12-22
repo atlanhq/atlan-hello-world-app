@@ -21,7 +21,7 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-import orjson
+import msgspec
 from application_sdk.app import App, task
 from application_sdk.contracts.types import FileReference, StorageTier
 
@@ -51,7 +51,7 @@ def _write_greetings(out_path: Path, name: str, repeat_count: int) -> None:
     with out_path.open("wb") as output:
         for index in range(repeat_count):
             record = {"index": index, "message": f"Hello, {name}!"}
-            output.write(orjson.dumps(record) + b"\n")
+            output.write(msgspec.json.encode(record) + b"\n")
 
 
 class HelloWorldApp(App):
@@ -118,7 +118,7 @@ class HelloWorldApp(App):
                 line = line.strip()
                 if not line:
                     continue
-                record = orjson.loads(line)
+                record = msgspec.json.decode(line)
                 last_message = record.get("message", "")
                 record_count += 1
 

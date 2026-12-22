@@ -15,7 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-import orjson
+import msgspec
 import pytest
 from application_sdk.contracts.types import FileReference
 from application_sdk.errors import InvalidInputError
@@ -119,7 +119,7 @@ class TestSummarize:
         """Blank/whitespace lines must not be counted or parsed.
 
         Pins the ``if not line: continue`` guard: a naive reader would feed the
-        empty bytes to ``orjson.loads`` (which raises) or inflate record_count.
+        empty bytes to ``msgspec.json.decode`` (which raises) or inflate record_count.
         """
         path = tmp_path / "greetings.jsonl"
         # Two real records separated and surrounded by blank / whitespace lines.
@@ -205,5 +205,5 @@ def _read_jsonl(path: Path) -> list[dict]:
     out: list[dict] = []
     for line in path.read_bytes().splitlines():
         if line.strip():
-            out.append(orjson.loads(line))
+            out.append(msgspec.json.decode(line))
     return out
