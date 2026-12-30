@@ -17,6 +17,7 @@ from typing import Any
 
 import msgspec
 import pytest
+from application_sdk import constants
 from application_sdk.contracts.types import FileReference
 from application_sdk.errors import InvalidInputError
 
@@ -30,10 +31,12 @@ from app.contracts import (
 
 
 class _FakeContext:
-    """Stand-in for ``AppContext`` — only ``logger`` and ``run_id`` are read."""
+    """Minimal AppContext values used by these tests."""
 
     def __init__(self) -> None:
         self.logger = logging.getLogger("hello-world.test")
+        self.app_name = "hello-world"
+        self.workflow_id = "test-workflow"
         self.run_id = "test-run-id"
 
 
@@ -45,7 +48,8 @@ class _FakeTaskContext:
 
 
 @pytest.fixture
-def hello_app(monkeypatch: pytest.MonkeyPatch) -> HelloWorldApp:
+def hello_app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> HelloWorldApp:
+    monkeypatch.setattr(constants, "TEMPORARY_PATH", str(tmp_path))
     app = HelloWorldApp()
     app._context = _FakeContext()  # type: ignore[assignment]
     monkeypatch.setattr(app, "_task_context", _FakeTaskContext())
@@ -63,6 +67,27 @@ class TestGenerateGreetings:
         assert out.greetings_file is not None
         records = _read_jsonl(Path(out.greetings_file.local_path))
         assert records == [{"index": 0, "message": "Hello, World!"}]
+
+    @pytest.mark.parametrize(
+        ("name", "expected_message"),
+        [
+            ("World", "Hello, World!"),
+            ("", "Hello, !"),
+            ("line\nbreak 🌍", "Hello, line\nbreak 🌍!"),
+        ],
+    )
+    async def test_scratch_output_preserves_greetings(
+        self,
+        hello_app: HelloWorldApp,
+        name: str,
+        expected_message: str,
+    ) -> None:
+        out = await hello_app.generate_greetings(GenerateGreetingsInput(name=name, repeat_count=1))
+
+        assert out.greetings_file is not None
+        path = Path(out.greetings_file.local_path)
+        assert path.is_relative_to(Path(hello_app.run_scratch_dir))
+        assert _read_jsonl(path) == [{"index": 0, "message": expected_message}]
 
     async def test_repeat_count_writes_n_records(
         self, hello_app: HelloWorldApp, tmp_path: Path
