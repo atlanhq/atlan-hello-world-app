@@ -18,6 +18,7 @@ and schema evolution stays safe.
 
 from __future__ import annotations
 
+import os
 import tempfile
 from pathlib import Path
 
@@ -77,7 +78,9 @@ class HelloWorldApp(App):
         if input.repeat_count < 1:
             raise InvalidRepeatCountError(value_summary=str(input.repeat_count))
 
-        out_dir = Path(tempfile.mkdtemp(prefix="hello-world-"))
+        scratch_dir = self.run_scratch_dir
+        os.makedirs(scratch_dir, exist_ok=True)
+        out_dir = Path(tempfile.mkdtemp(prefix="hello-world-", dir=scratch_dir))
         out_path = out_dir / "greetings.jsonl"
 
         self.logger.info(
